@@ -1,0 +1,796 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>올쏘 사회 용어 사전 & 초성 퀴즈</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+  /* --ph: 내부 시스템 UI 및 내비게이션 바 설정을 고려하여 상하좌우 여유를 대폭 확대 */
+  :root {
+    --ph: min(84vh, calc(86vw / 0.462));
+  }
+
+  /* PC 및 모바일 전체 페이지 배경 */
+  html, body {
+    margin: 0;
+    padding: 2vh 2vw; /* 모바일 브라우저 가장자리와 절대 맞닿지 않도록 상하좌우 안전 여백 부여 */
+    width: 100vw;
+    height: 100vh;
+    height: -webkit-fill-available; /* iOS 모바일 브라우저 주소창 대응 */
+    overflow: hidden;
+    background: linear-gradient(160deg, #2d7a3e 0%, #1a5c2e 60%, #4ab860 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    font-family: 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+  }
+
+  /* 폰 외형 프레임 — 뷰포트에 항상 맞게 수정 */
+  .phone-frame {
+    height: var(--ph);
+    width: calc(var(--ph) * 0.462);
+    background: #1a1a1a;
+    border-radius: calc(var(--ph) * 0.062);
+    padding: calc(var(--ph) * 0.017);
+    box-shadow:
+      0 0 0 2px #3a3a3a,
+      0 25px 60px rgba(0,0,0,0.55),
+      inset 0 0 0 1px #555;
+    position: relative;
+    flex-shrink: 0;
+    margin: auto; /* 여유 공간 속에서 완벽한 수직/수평 중앙 정렬 */
+  }
+
+  /* 상단 노치 */
+  .phone-frame::before {
+    content: '';
+    position: absolute;
+    top: calc(var(--ph) * 0.017);
+    left: 50%;
+    transform: translateX(-50%);
+    width: calc(var(--ph) * 0.149);
+    height: calc(var(--ph) * 0.040);
+    background: #1a1a1a;
+    border-radius: 0 0 20px 20px;
+    z-index: 10;
+  }
+
+  /* 화면 영역 */
+  .phone-screen {
+    width: 100%;
+    height: 100%;
+    border-radius: calc(var(--ph) * 0.047);
+    overflow: hidden;
+    background: #f4f4f4;
+    position: relative;
+  }
+
+  /* 사이드 버튼들 */
+  .phone-frame .btn-volume-up,
+  .phone-frame .btn-volume-down,
+  .phone-frame .btn-power {
+    position: absolute;
+    background: #2a2a2a;
+    border-radius: 3px;
+  }
+  .phone-frame .btn-volume-up  { left: -4px; top: 22%; width: 4px; height: 5%; }
+  .phone-frame .btn-volume-down{ left: -4px; top: 29%; width: 4px; height: 5%; }
+  .phone-frame .btn-power      { right: -4px; top: 26%; width: 4px; height: 8%; }
+
+  /* 스코프(Scoped) 리셋 적용 */
+  .dict-wrapper * { 
+    box-sizing: border-box; 
+    margin: 0; 
+    padding: 0; 
+  }
+
+  .dict-wrapper { 
+    font-family: 'Pretendard', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif; 
+    background: #f4f4f4; 
+    height: 100%;
+    display: flex; 
+    flex-direction: column; 
+  }
+
+  .dict-header {
+    background: #3a9e4f;
+    display: flex;
+    align-items: center;
+    padding: calc(var(--ph) * 0.057) 16px 12px;
+    height: auto;
+    gap: 16px;
+    flex-shrink: 0;
+    flex-wrap: wrap;
+  }
+  .header-title {
+    color: #fff;
+    font-size: calc(var(--ph) * 0.030);
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  
+  /* 상단 탭 스타일 */
+  .header-nav {
+    display: flex;
+    gap: 12px;
+    margin-left: auto;
+  }
+  .nav-btn {
+    color: rgba(255, 255, 255, 0.7);
+    font-size: calc(var(--ph) * 0.024);
+    font-weight: 500;
+    cursor: pointer;
+    padding-bottom: 4px;
+    border-bottom: 2px solid transparent;
+    white-space: nowrap;
+    transition: color 0.2s, border-color 0.2s;
+  }
+  .nav-btn.active { color: #fff; border-bottom-color: #f5c518; font-weight: 700; }
+
+  .header-search {
+    order: 3;
+    width: 100%;
+    max-width: 100%;
+    display: flex;
+    align-items: center;
+    background: #fff;
+    border-radius: 24px;
+    padding: 0 16px;
+    height: 40px;
+    gap: 8px;
+    margin-top: 6px;
+  }
+  
+  .header-search .dict-input {
+    border: none;
+    outline: none;
+    font-size: calc(var(--ph) * 0.025);
+    flex: 1;
+    background: transparent;
+    color: #333;
+  }
+  .header-search .dict-input::placeholder { color: #aaa; }
+  
+  .search-icon { color: #888; font-size: calc(var(--ph) * 0.025); cursor: pointer; }
+
+  .filter-bar {
+    background: #fff;
+    border-bottom: 1px solid #e0e0e0;
+    padding: 10px 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+  .select-box {
+    appearance: none;
+    border: 1.5px solid #ccc;
+    border-radius: 8px;
+    padding: 6px 26px 6px 10px;
+    font-size: calc(var(--ph) * 0.024);
+    font-weight: 500;
+    color: #333;
+    background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23666' d='M6 8L1 3h10z'/%3E%3C/svg%3E") no-repeat right 10px center;
+    cursor: pointer;
+    outline: none;
+  }
+  .select-box:focus { border-color: #3a9e4f; }
+  #unit-select { flex: 7; min-width: 0; background-color: #f5f0d0; border-color: #c8b84a; }
+  #cho-select  { flex: 3; min-width: 0; }
+
+  .main {
+    display: flex;
+    flex: 1;
+    overflow: hidden;
+    flex-direction: column;
+  }
+
+  /* 사전 모드 레이아웃 */
+  .sidebar {
+    width: 100%;
+    height: 38%;
+    flex-shrink: 0;
+    background: #fff;
+    border-right: none;
+    border-bottom: 2px solid #e0e0e0;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+  }
+  .term-list { flex: 1; padding-top: 8px; }
+  .term-item {
+    padding: 14px 16px;
+    font-size: calc(var(--ph) * 0.025);
+    color: #333;
+    cursor: pointer;
+    border-bottom: 1px solid #f0f0f0;
+    display: flex;
+    align-items: center;
+    transition: background 0.12s;
+    user-select: none;
+  }
+  .term-item:hover { background: #f5faf6; }
+  .term-item.active { background: #eaf5ec; font-weight: 600; color: #2a7e3f; border-left: 3px solid #3a9e4f; padding-left: 13px; }
+  .item-label { flex: 1; }
+  
+  .list-empty-msg {
+    padding: 20px 16px;
+    color: #bbb;
+    font-size: calc(var(--ph) * 0.023);
+    text-align: center;
+  }
+
+  .detail {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    background: #fff;
+    overflow: hidden;
+  }
+  .detail-content {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 24px 32px 32px;
+    text-align: center;
+    overflow-y: auto;
+  }
+  .detail-term {
+    font-size: calc(var(--ph) * 0.065);
+    font-weight: 800;
+    color: #2a7e3f;
+    margin-bottom: 14px;
+    line-height: 1.2;
+  }
+  .detail-hanja {
+    font-size: calc(var(--ph) * 0.033);
+    color: #666;
+    margin-bottom: 6px;
+    font-weight: 500;
+  }
+  .detail-hanja-meaning {
+    font-size: calc(var(--ph) * 0.025);
+    color: #999;
+    margin-bottom: 22px;
+  }
+  .detail-def {
+    font-size: calc(var(--ph) * 0.028);
+    color: #333;
+    line-height: 1.7;
+    max-width: 560px;
+    word-break: keep-all;
+  }
+  .detail-empty {
+    font-size: calc(var(--ph) * 0.030);
+    color: #bbb;
+  }
+  .coming-soon {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: calc(var(--ph) * 0.025);
+    color: #aaa;
+    padding: 40px;
+    text-align: center;
+  }
+
+  /* 퀴즈 모드 스타일 */
+  .quiz-container {
+    display: none;
+    flex: 1;
+    flex-direction: column;
+    background: #fcfcfc;
+    padding: 20px 16px;
+    overflow-y: auto;
+  }
+  .quiz-progress {
+    font-size: calc(var(--ph) * 0.024);
+    color: #666;
+    margin-bottom: 10px;
+    font-weight: 600;
+    text-align: right;
+  }
+  .quiz-card {
+    background: #fff;
+    border: 1.5px solid #e0e0e0;
+    border-radius: 16px;
+    padding: 22px 18px;
+    margin-bottom: 18px;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.02);
+  }
+  .quiz-title-text {
+    font-size: calc(var(--ph) * 0.025);
+    font-weight: 700;
+    color: #1a5c2e;
+    margin-bottom: 14px;
+    display: block;
+    text-align: center;
+    white-space: nowrap;
+  }
+  
+  /* 초성 네모 박스 영역 */
+  .quiz-word-boxes {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    margin: 20px 0;
+    flex-wrap: wrap;
+  }
+  
+  /* 개별 글자 상자 디자인 */
+  .word-box {
+    width: calc(var(--ph) * 0.075);
+    height: calc(var(--ph) * 0.075);
+    border: 2px solid #3a9e4f;
+    background-color: #fff;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: calc(var(--ph) * 0.038);
+    font-weight: 800;
+    color: #333;
+    cursor: pointer;
+    box-shadow: 0 4px 0px #2a7e3f;
+    transition: all 0.1s ease;
+    user-select: none;
+  }
+  .word-box:active {
+    transform: translateY(4px);
+    box-shadow: 0 0px 0px #2a7e3f;
+  }
+  .word-box.space {
+    border: none;
+    background: transparent;
+    box-shadow: none;
+    width: calc(var(--ph) * 0.008);
+    cursor: default;
+  }
+  .word-box.revealed {
+    background-color: #eaf5ec;
+    color: #2a7e3f;
+    border-color: #2a7e3f;
+    transform: translateY(2px);
+    box-shadow: 0 2px 0px #1a5c2e;
+  }
+
+  .quiz-def-text {
+    font-size: calc(var(--ph) * 0.026);
+    color: #333;
+    line-height: 1.6;
+    word-break: keep-all;
+    background: #f9fbf9;
+    padding: 14px;
+    border-radius: 8px;
+    border-left: 3px solid #3a9e4f;
+    display: block;
+    margin-top: 10px;
+  }
+
+  .quiz-control-btns {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 10px;
+  }
+
+  .quiz-action-btn {
+    background: #3a9e4f;
+    color: #fff;
+    border: none;
+    border-radius: 12px;
+    padding: 14px;
+    font-size: calc(var(--ph) * 0.026);
+    font-weight: 600;
+    cursor: pointer;
+    width: 100%;
+    transition: background 0.2s;
+  }
+  .quiz-action-btn:hover { background: #2a7e3f; }
+  
+  #quiz-reveal-btn {
+    background: #f5c518;
+    color: #333;
+    box-shadow: 0 3px 0 #c69e0f;
+  }
+  #quiz-reveal-btn:hover { background: #e0b312; }
+
+  /* 결과 화면 */
+  .quiz-result {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 40px 20px;
+    flex: 1;
+  }
+  .result-score {
+    font-size: calc(var(--ph) * 0.08);
+    font-weight: 800;
+    color: #3a9e4f;
+    margin-bottom: 10px;
+  }
+  .result-comment {
+    font-size: calc(var(--ph) * 0.03);
+    color: #555;
+    margin-bottom: 30px;
+    line-height: 1.5;
+  }
+</style>
+</head>
+<body>
+
+<div class="phone-frame">
+  <div class="btn-volume-up"></div>
+  <div class="btn-volume-down"></div>
+  <div class="btn-power"></div>
+  <div class="phone-screen">
+<div class="dict-wrapper">
+  <header class="dict-header">
+    <div class="header-title">📗 올쏘 사회</div>
+    <div class="header-nav">
+      <div class="nav-btn active" id="nav-dict">용어 사전</div>
+      <div class="nav-btn" id="nav-quiz">용어 퀴즈</div>
+    </div>
+    <div class="header-search" id="search-wrapper">
+      <input type="text" id="search-input" class="dict-input" placeholder="검색어를 입력해 주세요.">
+      <span class="search-icon">🔍</span>
+    </div>
+  </header>
+
+  <div class="filter-bar">
+    <select class="select-box" id="unit-select">
+      <option value="1">1. 우리나라 국토 여행</option>
+      <option value="2">2. 우리나라 지리 탐구</option>
+      <option value="3">3. 법과 인권의 보장</option>
+    </select>
+    <select class="select-box" id="cho-select">
+      <option value="전체">전체</option>
+      <option value="ㄱ">ㄱ</option>
+      <option value="ㄴ">ㄴ</option>
+      <option value="ㄷ">ㄷ</option>
+      <option value="ㄹ">ㄹ</option>
+      <option value="ㅁ">ㅁ</option>
+      <option value="ㅂ">ㅂ</option>
+      <option value="ㅅ">ㅅ</option>
+      <option value="ㅇ">ㅇ</option>
+      <option value="ㅈ">ㅈ</option>
+      <option value="ㅊ">ㅊ</option>
+      <option value="ㅋ">ㅋ</option>
+      <option value="ㅌ">ㅌ</option>
+      <option value="ㅍ">ㅍ</option>
+      <option value="ㅎ">ㅎ</option>
+    </select>
+  </div>
+
+  <div class="main" id="dict-main">
+    <div class="sidebar">
+      <div class="term-list" id="term-list"></div>
+    </div>
+    <div class="detail" id="detail-panel">
+      <div class="detail-content" id="detail-content">
+        <div class="detail-empty">목록에서 용어를 선택하세요.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="quiz-container" id="quiz-main">
+    <div id="quiz-game-view">
+      <div class="quiz-progress" id="quiz-progress">Q 1 / 5</div>
+      <div class="quiz-card">
+        <span class="quiz-title-text">네모 상자를 누르면 글자가 나타나요!</span>
+        
+        <div class="quiz-word-boxes" id="quiz-word-boxes"></div>
+        
+        <span class="quiz-def-text" id="quiz-def-text"></span>
+      </div>
+      
+      <div class="quiz-control-btns">
+        <button class="quiz-action-btn" id="quiz-reveal-btn">정답 공개</button>
+        <button class="quiz-action-btn" id="quiz-next-btn">다음 문제</button>
+      </div>
+    </div>
+    
+    <div class="quiz-result" id="quiz-result-view">
+      <div class="result-score" id="result-score">✓</div>
+      <div class="result-comment" id="result-comment">단원의 모든 핵심 용어 초성 퀴즈를 완료했습니다!</div>
+      <button class="quiz-action-btn" id="quiz-retry-btn">다시 도전하기</button>
+    </div>
+  </div>
+
+</div>
+  </div>
+</div>
+
+<script>
+const ALL_TERMS = [
+  { unit:'1', term:'갯벌',      cho:'ㄱ', hanja:'',        hanjaM:'',                              def:'밀물 때는 바닷물에 잠기고, 썰물 때는 바닷물 밖으로 드러나는 평평한 땅.' },
+  { unit:'1', term:'단면도',    cho:'ㄷ', hanja:'斷面圖',   hanjaM:'끊을 단 / 면 면 / 그림 도',       def:'물체를 평면으로 잘랐다고 가정하여 그 내부 구조를 나타낸 그림.' },
+  { unit:'1', term:'마그마',    cho:'ㅁ', hanja:'',        hanjaM:'',                              def:'땅속 깊은 곳에서 암석이 녹아 반액체로 된 물질.' },
+  { unit:'1', term:'지형도',    cho:'ㅈ', hanja:'地形圖',   hanjaM:'땅 지 / 모양 형 / 그림 도',       def:'지형의 모습을 정확하고 상세하게 그린 지도.' },
+  { unit:'1', term:'평탄',      cho:'ㅍ', hanja:'平坦',     hanjaM:'평평할 평 / 평탄할 탄',           def:'바닥이 평평함.' },
+  { unit:'1', term:'해안 절벽', cho:'ㅎ', hanja:'海岸絶壁', hanjaM:'바다 해 / 언덕 안 / 끊을 절 / 벽 벽', def:'바다와 맞닿은 부분에 바위가 깎아 세운 것처럼 아주 높이 솟아 있는 험한 낭떠러지.' },
+  { unit:'1', term:'험하다',    cho:'ㅎ', hanja:'險하다',   hanjaM:'험할 험',                        def:'땅의 형세가 발을 디디기 어려울 만큼 사납고 가파름.' },
+];
+
+const EMPTY_UNITS = ['2', '3'];
+
+let selUnit = '1';
+let selCho = '전체';
+let searchQ = '';
+let currentIdx = 1; // 기본 활성화 항목을 '갯벌'(0)에서 '단면도'(1)로 수정
+let filteredTerms = [];
+let currentMode = 'dict';
+
+let quizQuestions = [];
+let quizCurrentIdx = 0;
+
+function getChoSung(char) {
+  const choList = ["ㄱ","ㄲ","ㄴ","ㄷ","ㄸ","ㄹ","ㅁ","ㅂ","ㅃ","ㅅ","ㅆ","ㅇ","ㅈ","ㅉ","ㅊ","ㅋ","ㅌ","ㅍ","ㅎ"];
+  const code = char.charCodeAt(0) - 0xAC00;
+  if (code < 0 || code > 11171) return char;
+  return choList[Math.floor(code / 588)];
+}
+
+function getFiltered() {
+  if (EMPTY_UNITS.includes(selUnit)) return [];
+  return ALL_TERMS.filter(t => {
+    if (t.unit !== selUnit) return false;
+    if (selCho !== '전체' && t.cho !== selCho) return false;
+    if (searchQ && !t.term.includes(searchQ) && !t.def.includes(searchQ)) return false;
+    return true;
+  });
+}
+
+function renderSidebar() {
+  const list = document.getElementById('term-list');
+  list.textContent = ''; 
+
+  if (EMPTY_UNITS.includes(selUnit)) {
+    const emptyMsg = document.createElement('div');
+    emptyMsg.className = 'list-empty-msg';
+    emptyMsg.textContent = '준비 중인 단원입니다.';
+    list.appendChild(emptyMsg);
+    updateDetail();
+    return;
+  }
+
+  filteredTerms = getFiltered();
+  if (!filteredTerms.length) {
+    const emptyMsg = document.createElement('div');
+    emptyMsg.className = 'list-empty-msg';
+    emptyMsg.textContent = '해당하는 용어가 없습니다.';
+    list.appendChild(emptyMsg);
+    updateDetail();
+    return;
+  }
+
+  filteredTerms.forEach((t, i) => {
+    const itemDiv = document.createElement('div');
+    itemDiv.className = `term-item ${i === currentIdx ? 'active' : ''}`;
+    
+    itemDiv.addEventListener('click', () => selectTerm(i));
+
+    const labelSpan = document.createElement('span');
+    labelSpan.className = 'item-label';
+    labelSpan.textContent = t.term; 
+
+    itemDiv.appendChild(labelSpan);
+    list.appendChild(itemDiv);
+  });
+
+  updateDetail();
+}
+
+function updateDetail() {
+  const content = document.getElementById('detail-content');
+  content.textContent = ''; 
+
+  if (EMPTY_UNITS.includes(selUnit)) {
+    const comingSoon = document.createElement('div');
+    comingSoon.className = 'coming-soon';
+    comingSoon.textContent = '준비 중인 단원입니다.';
+    content.appendChild(comingSoon);
+    return;
+  }
+
+  if (!filteredTerms.length) {
+    const detailEmpty = document.createElement('div');
+    detailEmpty.className = 'detail-empty';
+    detailEmpty.textContent = '해당하는 용어가 없습니다.';
+    content.appendChild(detailEmpty);
+    return;
+  }
+
+  if (currentIdx >= filteredTerms.length) currentIdx = 0;
+  const t = filteredTerms[currentIdx];
+
+  const termDiv = document.createElement('div');
+  termDiv.className = 'detail-term';
+  termDiv.textContent = t.term;
+  content.appendChild(termDiv);
+
+  if (t.hanja) {
+    const hanjaDiv = document.createElement('div');
+    hanjaDiv.className = 'detail-hanja';
+    hanjaDiv.textContent = t.hanja;
+    content.appendChild(hanjaDiv);
+  }
+
+  if (t.hanjaM) {
+    const hanjaMDiv = document.createElement('div');
+    hanjaMDiv.className = 'detail-hanja-meaning';
+    hanjaMDiv.textContent = t.hanjaM;
+    content.appendChild(hanjaMDiv);
+  }
+
+  const defDiv = document.createElement('div');
+  defDiv.className = 'detail-def';
+  defDiv.textContent = t.def;
+  content.appendChild(defDiv);
+
+  document.querySelectorAll('.term-item').forEach((el, i) => {
+    el.classList.toggle('active', i === currentIdx);
+  });
+}
+
+function selectTerm(i) {
+  currentIdx = i;
+  renderSidebar();
+}
+
+function switchMode(mode) {
+  currentMode = mode;
+  document.getElementById('nav-dict').classList.toggle('active', mode === 'dict');
+  document.getElementById('nav-quiz').classList.toggle('active', mode === 'quiz');
+
+  if (mode === 'dict') {
+    document.getElementById('dict-main').style.display = 'flex';
+    document.getElementById('quiz-main').style.display = 'none';
+    document.getElementById('search-wrapper').style.display = 'flex';
+    document.getElementById('cho-select').style.display = 'inline-block';
+    renderSidebar();
+  } else {
+    document.getElementById('dict-main').style.display = 'none';
+    document.getElementById('quiz-main').style.display = 'flex';
+    document.getElementById('search-wrapper').style.display = 'none';
+    document.getElementById('cho-select').style.display = 'none';
+    initQuiz();
+  }
+}
+
+function initQuiz() {
+  const unitTerms = ALL_TERMS.filter(t => t.unit === selUnit);
+  
+  if (EMPTY_UNITS.includes(selUnit) || unitTerms.length < 1) {
+    document.getElementById('quiz-game-view').style.display = 'none';
+    document.getElementById('quiz-result-view').style.display = 'flex';
+    document.getElementById('result-score').textContent = '⚠️';
+    document.getElementById('result-comment').textContent = '이 단원은 퀴즈를 풀 수 있는 용어가 부족하거나 준비 중입니다.';
+    document.getElementById('quiz-retry-btn').style.display = 'none';
+    return;
+  }
+
+  const shuffled = [...unitTerms].sort(() => 0.5 - Math.random());
+  quizQuestions = shuffled.slice(0, Math.min(5, shuffled.length));
+  
+  quizCurrentIdx = 0;
+  
+  document.getElementById('quiz-game-view').style.display = 'block';
+  document.getElementById('quiz-result-view').style.display = 'none';
+  
+  showQuizQuestion();
+}
+
+function showQuizQuestion() {
+  const currentQuestion = quizQuestions[quizCurrentIdx];
+  
+  document.getElementById('quiz-progress').textContent = `Q ${quizCurrentIdx + 1} / ${quizQuestions.length}`;
+  document.getElementById('quiz-def-text').textContent = `"${currentQuestion.def}"`;
+  
+  const boxesContainer = document.getElementById('quiz-word-boxes');
+  boxesContainer.textContent = '';
+  
+  const termStr = currentQuestion.term;
+  
+  for (let i = 0; i < termStr.length; i++) {
+    const char = termStr[i];
+    const box = document.createElement('div');
+    
+    if (char === ' ') {
+      box.className = 'word-box space';
+    } else {
+      box.className = 'word-box';
+      const cho = getChoSung(char);
+      box.textContent = cho;
+      
+      box.addEventListener('click', () => {
+        if (!box.classList.contains('revealed')) {
+          box.textContent = char;
+          box.classList.add('revealed');
+        }
+      });
+    }
+    boxesContainer.appendChild(box);
+  }
+  
+  const nextBtn = document.getElementById('quiz-next-btn');
+  if (quizCurrentIdx === quizQuestions.length - 1) {
+    nextBtn.textContent = '결과 보기';
+  } else {
+    nextBtn.textContent = '다음 문제';
+  }
+}
+
+function revealAllAnswers() {
+  const currentQuestion = quizQuestions[quizCurrentIdx];
+  const boxes = document.querySelectorAll('.quiz-word-boxes .word-box');
+  
+  for (let i = 0; i < currentQuestion.term.length; i++) {
+    const char = currentQuestion.term[i];
+    if (char !== ' ') {
+      const box = boxes[i];
+      if (box) {
+        box.textContent = char;
+        box.classList.add('revealed');
+      }
+    }
+  }
+}
+
+function nextQuiz() {
+  quizCurrentIdx++;
+  if (quizCurrentIdx < quizQuestions.length) {
+    showQuizQuestion();
+  } else {
+    document.getElementById('quiz-game-view').style.display = 'none';
+    document.getElementById('quiz-result-view').style.display = 'flex';
+    document.getElementById('result-score').textContent = '✓';
+    document.getElementById('result-comment').textContent = '단원의 모든 초성 퀴즈 학습을 완료했습니다!';
+    document.getElementById('quiz-retry-btn').style.display = 'block';
+  }
+}
+
+function onUnitChange(e) {
+  selUnit = e.target.value;
+  currentIdx = 0;
+  if (currentMode === 'dict') {
+    renderSidebar();
+  } else {
+    initQuiz();
+  }
+}
+
+function onChoChange(e) {
+  selCho = e.target.value;
+  currentIdx = 0;
+  renderSidebar();
+}
+
+function onSearch(e) {
+  searchQ = e.target.value.trim();
+  currentIdx = 0;
+  renderSidebar();
+}
+
+document.getElementById('unit-select').addEventListener('change', onUnitChange);
+document.getElementById('cho-select').addEventListener('change', onChoChange);
+document.getElementById('search-input').addEventListener('input', onSearch);
+
+document.getElementById('nav-dict').addEventListener('click', () => switchMode('dict'));
+document.getElementById('nav-quiz').addEventListener('click', () => switchMode('quiz'));
+document.getElementById('quiz-reveal-btn').addEventListener('click', revealAllAnswers);
+document.getElementById('quiz-next-btn').addEventListener('click', nextQuiz);
+document.getElementById('quiz-retry-btn').addEventListener('click', initQuiz);
+
+renderSidebar();
+</script>
+</body>
+</html>
